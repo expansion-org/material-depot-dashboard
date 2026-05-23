@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Material Depot - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --primary: #000000;
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --nav-height: 60px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+        
+        #app {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        header {
+            height: var(--nav-height);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo-box { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+        
+        main { flex: 1; padding-bottom: 40px; }
+        
+        .dash-header { padding: 24px 20px; }
+        .dash-title { font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+        .dash-subtitle { font-size: 14px; color: var(--text-muted); }
+
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            padding: 0 20px;
+        }
+
+        .card {
+            border-radius: 12px; padding: 16px; border: 1px solid rgba(0, 0, 0, 0.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02); display: flex; flex-direction: column;
+            min-height: 140px;
+        }
+        .card[data-theme="dark"] { background: #1e2532; }
+        .card[data-theme="light"] { background: #ffffff; }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: auto; }
+        .card-icon { font-size: 24px; }
+        
+        .dash-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .dash-badge.dark-pill { background: rgba(255, 255, 255, 0.15); color: white; padding: 4px 10px; border-radius: 12px; }
+        .dash-badge.dot-text { color: #d97706; }
+        .dash-badge.plain-text { color: #d97706; }
+        .dash-badge.light-pill { background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 12px; }
+        
+        .card-num { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 2px; line-height: 1; }
+        .card[data-theme="dark"] .card-num { color: white; }
+        .card[data-theme="light"] .card-num { color: #0f172a; }
+        
+        .card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .card[data-theme="dark"] .card-label { color: #94a3b8; }
+        .card[data-theme="light"] .card-label { color: #64748b; }
+
+        .dash-activity-section { padding: 24px 20px; }
+        .activity-header { font-size: 18px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+        .activity-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+        
+        .activity-item { display: flex; gap: 12px; background: #ffffff; padding: 16px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.03); align-items: center; }
+        .activity-icon { width: 36px; height: 36px; border-radius: 10px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .activity-content { flex: 1; }
+        .activity-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; line-height: 1.3; }
+        .activity-time { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+        .cannib-feature-section { padding: 0 20px 24px; }
+        .cannib-feature-card { background: linear-gradient(135deg, #0f172a 0%, #000000 100%); border-radius: 16px; padding: 20px; color: white; position: relative; overflow: hidden; }
+        .cannib-feature-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+        .cannib-feature-card::after { content: ''; position: absolute; bottom: -20px; left: 40%; width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+        
+        .cannib-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative; z-index: 1; }
+        .cannib-card-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .cannib-card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+        .cannib-card-subtitle { font-size: 11px; opacity: 0.75; font-weight: 500; margin-top: 2px; }
+        
+        .cannib-card-body { position: relative; z-index: 1; }
+        .cannib-card-desc { font-size: 13px; line-height: 1.5; opacity: 0.9; margin-bottom: 14px; }
+        .cannib-card-stats { display: flex; flex-wrap: wrap; gap: 12px; }
+        
+        .cannib-mini-stat { flex: 1; min-width: 80px; background: rgba(255,255,255,0.12); backdrop-filter: blur(4px); border-radius: 10px; padding: 10px 12px; text-align: center; }
+        .cannib-mini-stat-val { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+        .cannib-mini-stat-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; font-weight: 600; margin-top: 2px; }
+
+        /* ─── List View ─── */
+        .filter-scroll { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--border); background: var(--surface); margin-top:24px; }
+        .filter-scroll::-webkit-scrollbar { display: none; }
+        .filter-pill { padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+        .filter-pill.active { background: var(--text-main); color: white; border-color: var(--text-main); }
+        .list-items { padding: 16px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+        
+        .list-item { background: var(--surface); border-radius: 20px; padding: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); border: 1px solid var(--border); transition: transform 0.2s; cursor: pointer; }
+        .list-item:active { transform: scale(0.98); }
+        .list-item-top { display: flex; gap: 16px; pointer-events:none; }
+        .list-img { width: 80px; height: 80px; border-radius: 16px; object-fit: cover; background: #eee; flex-shrink: 0; }
+        .list-info { flex: 1; padding-right: 10px; }
+        .list-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; letter-spacing: -0.3px; }
+        .list-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+        .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; background: var(--bg-color); color: var(--fg-color); }
+        .list-metrics { display: flex; gap: 16px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); pointer-events:none; }
+        .metric-col { display: flex; flex-direction: column; flex:1; }
+        .metric-val { font-weight: 700; font-size: 14px; color: var(--text-main); }
+        .metric-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        /* ─── Detail Modal ─── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .detail-modal { background: var(--bg); width: 100%; max-width: 600px; max-height: 90vh; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; transform: translateY(20px); transition: transform 0.3s; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-overlay.active .detail-modal { transform: translateY(0); }
+        .modal-header { height: 60px; background: white; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+        .modal-close { font-size: 24px; cursor: pointer; color: var(--text-main); padding: 8px; margin-left: -8px; border-radius: 50%; }
+        .modal-close:hover { background: rgba(0,0,0,0.05); }
+        .modal-content { flex: 1; overflow-y: auto; padding-bottom: 40px; }
+        
+        .detail-hero { position: relative; height: 220px; overflow: hidden; flex-shrink: 0; }
+        .detail-hero img { width: 100%; height: 100%; object-fit: cover; }
+        .detail-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.78) 100%); }
+        .detail-hero-info { position: absolute; bottom: 16px; left: 16px; right: 16px; }
+        .detail-hero-title { font-size: 21px; font-weight: 800; color: white; margin-bottom: 6px; line-height: 1.2; }
+        .detail-hero-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .detail-hero-loc { display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.85); font-size: 13px; font-weight: 500; }
+        .detail-quick-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--surface); border-bottom: 1px solid var(--border); }
+        .detail-stat-box { padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .detail-stat-box + .detail-stat-box { border-left: 1px solid var(--border); }
+        .detail-stat-val { font-size: 15px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        .detail-stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .detail-sections { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .detail-section { background: var(--surface); border-radius: 16px; padding: 16px; border: 1px solid var(--border); }
+        .detail-section-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .detail-info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .detail-info-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .detail-info-label { font-size: 13px; color: var(--text-muted); font-weight: 500; flex-shrink: 0; min-width: 90px; }
+        .detail-info-val { font-size: 13px; font-weight: 600; color: var(--text-main); text-align: right; flex: 1; }
+        
+        .detail-floor-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+        .detail-floor-card:last-child { margin-bottom: 0; }
+        .detail-floor-label { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+        .detail-floor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .detail-metric { display: flex; flex-direction: column; gap: 2px; }
+        .detail-metric-val { font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .detail-metric-lbl { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="logo-box">
+                <img src="logo.png" alt="Logo">
+            </div>
+            <div style="font-weight:800; font-size:18px; letter-spacing:-0.5px;">Material Depot</div>
+        </header>
+
+        <main>
+            <div class="dash-header">
+                <div class="dash-title">Pipeline Overview</div>
+                <div class="dash-subtitle">Active property acquisitions</div>
+            </div>
+
+            <div class="dash-grid" id="dash-cards-container"></div>
+            
+            <div class="dash-activity-section">
+                <div class="activity-header">Recent Activity</div>
+                <div class="activity-list" id="activity-container"></div>
+            </div>
+
+            <div class="cannib-feature-section">
+                <div class="cannib-feature-card">
+                    <div class="cannib-card-top">
+                        <div class="cannib-card-icon">📊</div>
+                        <div>
+                            <div class="cannib-card-title">Store Cannibalisation Analyser</div>
+                            <div class="cannib-card-subtitle">Catchment & Flow Intelligence</div>
+                        </div>
+                    </div>
+                    <div class="cannib-card-body">
+                        <div class="cannib-card-desc">Identify demand overlap between stores using drive-time isochrones and demand-weighted scoring.</div>
+                        <div class="cannib-card-stats">
+                            <div class="cannib-mini-stat">
+                                <div class="cannib-mini-stat-val">4</div>
+                                <div class="cannib-mini-stat-lbl">Stores</div>
+                            </div>
+                            <div class="cannib-mini-stat">
+                                <div class="cannib-mini-stat-val">12%</div>
+                                <div class="cannib-mini-stat-lbl">Overlap</div>
+                            </div>
+                            <div class="cannib-mini-stat">
+                                <div class="cannib-mini-stat-val" style="color:#22c55e;">Low</div>
+                                <div class="cannib-mini-stat-lbl">Risk</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- List View -->
+        <div id="list-view-section">
+            <div class="filter-scroll" id="filter-scroll">
+                <div class="filter-pill active" onclick="filterList('All', this)">All</div>
+                <div class="filter-pill" onclick="filterList('Shortlisted', this)">Shortlisted</div>
+                <div class="filter-pill" onclick="filterList('LOI Issued', this)">LOI Issued</div>
+                <div class="filter-pill" onclick="filterList('Legal DD', this)">Legal DD</div>
+                <div class="filter-pill" onclick="filterList('Finalized', this)">Finalized</div>
+            </div>
+            <div class="list-items" id="list-container"></div>
+        </div>
+    </div>
+
+    <!-- Property Detail Modal -->
+    <div class="modal-overlay" id="detail-modal-overlay" onclick="closeDetailView(event)">
+        <div class="detail-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <i class="ph ph-x modal-close" onclick="closeDetailView()"></i>
+                <div style="font-weight:700; font-size:16px;">Property Details</div>
+                <div style="width:40px;"></div>
+            </div>
+            <div class="modal-content" id="detail-content">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const stages = ["Shortlisted", "LOI Issued", "Legal DD", "Finalized"];
+        const dashConfig = {
+            'Shortlisted': { theme: 'dark', color: 'white', icon: 'ph-bookmark-simple', badgeHtml: '<div class="dash-badge dark-pill">SHORTLISTED</div>', subLabel: 'SHORTLISTED' },
+            'LOI Issued': { theme: 'light', color: '#334155', icon: 'ph-clipboard-text', badgeHtml: '<div class="dash-badge dot-text">&bull; LOI ISSUED</div>', subLabel: 'DOCS' },
+            'Legal DD': { theme: 'light', color: '#451a03', icon: 'ph-gavel', badgeHtml: '<div class="dash-badge plain-text">LEGAL DD</div>', subLabel: 'UNDER REVIEW' },
+            'Finalized': { theme: 'light', color: '#475569', icon: 'ph-check-circle', badgeHtml: '<div class="dash-badge light-pill">FINALIZED</div>', subLabel: 'CLOSED YTD' }
+        };
+
+        const sites = [
+            { id: 1, name: "Indiranagar 100ft Rd", loc: "Bangalore", area: "3,500", rent: "4.2L", status: "Legal DD", date: "Today", img: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=150&q=80", lat: 12.9784, lng: 77.6408, broker: "Ravi Properties", brokerContact: "9876543210", brokerNotes: "Owner negotiable on fit-out. Direct contact available.", address: "No. 42, 100ft Road, Indiranagar, Bangalore - 560038", landmark: "Near Indiranagar Metro Station", coords: "12.9784, 77.6408", frontage: "45", roadWidth: "100", parking: "6 Cars, 15 Bikes", floors: [{type:"Ground Floor",carpetArea:"2000",builtupArea:"2400",rent:"2.5L",ceilingHt:"14",beamHt:"12"},{type:"First Floor",carpetArea:"1500",builtupArea:"1800",rent:"1.7L",ceilingHt:"12",beamHt:"10"}] },
+            { id: 2, name: "Koramangala 4th Block", loc: "Bangalore", area: "2,800", rent: "2.5L", status: "Shortlisted", date: "Yesterday", img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=150&q=80", lat: 12.9345, lng: 77.6266, broker: "Direct", brokerContact: "", brokerNotes: "Site visited, good visibility from road.", address: "4th Block, Koramangala, Bangalore - 560034", landmark: "Opposite Jyoti Nivas College", coords: "12.9345, 77.6266", frontage: "35", roadWidth: "60", parking: "3 Cars, 8 Bikes", floors: [{type:"Ground Floor",carpetArea:"2800",builtupArea:"3200",rent:"2.5L",ceilingHt:"13",beamHt:"11"}] },
+            { id: 3, name: "Jubilee Hills Checkpost", loc: "Hyderabad", area: "5,200", rent: "6.1L", status: "LOI Issued", date: "12 May", img: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=150&q=80", lat: 17.4326, lng: 78.4071, broker: "Srikanth", brokerContact: "9988776655", brokerNotes: "LOI signed. Awaiting landlord countersign.", address: "Road No. 45, Jubilee Hills, Hyderabad - 500033", landmark: "Near Jubilee Hills Checkpost Signal", coords: "17.4326, 78.4071", frontage: "60", roadWidth: "80", parking: "10 Cars, 20 Bikes", floors: [{type:"Ground Floor",carpetArea:"3000",builtupArea:"3600",rent:"3.8L",ceilingHt:"16",beamHt:"14"},{type:"Basement",carpetArea:"2200",builtupArea:"2600",rent:"2.3L",ceilingHt:"10",beamHt:"9"}] },
+            { id: 4, name: "Kalyani Nagar Plaza", loc: "Pune", area: "4,000", rent: "3.5L", status: "Finalized", date: "10 May", img: "https://images.unsplash.com/photo-1577495508048-b635879837f1?w=150&q=80", lat: 18.5471, lng: 73.9033, broker: "Pune Realtors", brokerContact: "9123456789", brokerNotes: "Deal closed. Agreement signed.", address: "Plot 7, Kalyani Nagar, Pune - 411006", landmark: "Next to Kalyani Nagar Bridge", coords: "18.5471, 73.9033", frontage: "50", roadWidth: "70", parking: "8 Cars, 12 Bikes", floors: [{type:"Ground Floor",carpetArea:"4000",builtupArea:"4800",rent:"3.5L",ceilingHt:"15",beamHt:"13"}] }
+        ];
+
+        let currentFilter = 'All';
+
+        const activityLog = [
+            { id: 1, propId: 1, text: "Indiranagar 100ft Rd moved to Legal DD", time: "2 hours ago", icon: "ph-arrows-left-right" },
+            { id: 2, propId: 4, text: "Kalyani Nagar Plaza was Finalized", time: "1 day ago", icon: "ph-check-circle" },
+            { id: 3, propId: 3, text: "LOI Issued for Jubilee Hills Checkpost", time: "2 days ago", icon: "ph-file-text" }
+        ];
+
+        function renderDashboard() {
+            const counts = { 'Shortlisted': 0, 'LOI Issued': 0, 'Legal DD': 0, 'Finalized': 0 };
+            sites.forEach(s => { if (counts[s.status] !== undefined) counts[s.status]++; });
+
+            const container = document.getElementById('dash-cards-container');
+            container.innerHTML = stages.map(status => {
+                const conf = dashConfig[status];
+                return `
+                    <div class="card" data-theme="${conf.theme}">
+                        <div class="card-header">
+                            <div class="card-icon" style="color: ${conf.color};"><i class="ph-bold ${conf.icon}"></i></div>
+                            ${conf.badgeHtml}
+                        </div>
+                        <div class="card-num">${counts[status]}</div>
+                        <div class="card-label">${conf.subLabel}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            renderActivityFeed();
+        }
+
+        function renderActivityFeed() {
+            const container = document.getElementById('activity-container');
+            if (activityLog.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--text-muted); font-size:13px;">No recent activity.</div>`;
+                return;
+            }
+
+            container.innerHTML = activityLog.map(act => `
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="ph-bold ${act.icon}"></i></div>
+                    <div class="activity-content">
+                        <div class="activity-title">${act.text}</div>
+                        <div class="activity-time">${act.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderList() {
+            const container = document.getElementById('list-container');
+            const filtered = currentFilter === 'All' ? sites : sites.filter(s => s.status === currentFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding: 40px; color: var(--text-muted); grid-column: 1 / -1;">No sites found in this stage.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => {
+                const conf = dashConfig[s.status];
+                return `
+                    <div class="list-item" onclick="openDetailView(${s.id})">
+                        <div class="list-item-top">
+                            <img src="${s.img}" class="list-img">
+                            <div class="list-info">
+                                <div class="list-title">${s.name}</div>
+                                <div class="list-meta">
+                                    <i class="ph-bold ph-map-pin"></i> ${s.loc}
+                                </div>
+                                <div class="status-badge" style="--bg-color: ${conf.color === 'white' ? 'rgba(0,0,0,0.1)' : conf.color + '22'}; --fg-color: ${conf.color === 'white' ? '#0f172a' : conf.color};">
+                                    <i class="ph-bold ${conf.icon}"></i> ${s.status}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-metrics">
+                            <div class="metric-col">
+                                <span class="metric-val">${s.area} sqft</span>
+                                <span class="metric-lbl">Carpet Area</span>
+                            </div>
+                            <div class="metric-col">
+                                <span class="metric-val">₹${s.rent}</span>
+                                <span class="metric-lbl">Expected Rent</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterList(status, el) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            if(el) el.classList.add('active');
+            renderList();
+        }
+
+        function openDetailView(id) {
+            const site = sites.find(s => s.id === id);
+            if (!site) return;
+            const conf = dashConfig[site.status];
+
+            const floorsHtml = (site.floors || []).map(f => `
+                <div class="detail-floor-card">
+                    <div class="detail-floor-label">${f.type}</div>
+                    <div class="detail-floor-grid">
+                        ${f.carpetArea ? `<div class="detail-metric"><span class="detail-metric-val">${f.carpetArea} sqft</span><span class="detail-metric-lbl">Carpet Area</span></div>` : ''}
+                        ${f.builtupArea ? `<div class="detail-metric"><span class="detail-metric-val">${f.builtupArea} sqft</span><span class="detail-metric-lbl">Built-up Area</span></div>` : ''}
+                        ${f.rent ? `<div class="detail-metric"><span class="detail-metric-val">₹${f.rent}</span><span class="detail-metric-lbl">Rent</span></div>` : ''}
+                        ${f.ceilingHt ? `<div class="detail-metric"><span class="detail-metric-val">${f.ceilingHt} ft</span><span class="detail-metric-lbl">Ceiling Ht</span></div>` : ''}
+                        ${f.beamHt ? `<div class="detail-metric"><span class="detail-metric-val">${f.beamHt} ft</span><span class="detail-metric-lbl">Beam Ht</span></div>` : ''}
+                    </div>
+                </div>`).join('');
+
+            const physicalSection = (site.frontage || site.roadWidth || site.parking) ? `
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="ph-fill ph-ruler"></i> Physical Details</div>
+                    ${site.frontage ? `<div class="detail-info-row"><span class="detail-info-label">Frontage</span><span class="detail-info-val">${site.frontage} ft</span></div>` : ''}
+                    ${site.roadWidth ? `<div class="detail-info-row"><span class="detail-info-label">Road Width</span><span class="detail-info-val">${site.roadWidth} ft</span></div>` : ''}
+                    ${site.parking ? `<div class="detail-info-row"><span class="detail-info-label">Parking</span><span class="detail-info-val">${site.parking}</span></div>` : ''}
+                </div>` : '';
+
+            const floorsSection = floorsHtml ? `
+                <div class="detail-section">
+                    <div class="detail-section-title"><i class="ph-fill ph-stack"></i> Floor Breakdown</div>
+                    ${floorsHtml}
+                </div>` : '';
+
+            const brokerPhone = site.brokerContact
+                ? `<a href="tel:${site.brokerContact}" class="detail-info-val" style="color:var(--text-main); text-decoration:underline;">${site.brokerContact}</a>`
+                : '<span class="detail-info-val">—</span>';
+
+            document.getElementById('detail-content').innerHTML = `
+                <div class="detail-hero">
+                    <img src="${site.img}" alt="${site.name}">
+                    <div class="detail-hero-overlay"></div>
+                    <div class="detail-hero-info">
+                        <div class="detail-hero-title">${site.name}</div>
+                        <div class="detail-hero-sub">
+                            <div class="detail-hero-loc"><i class="ph-bold ph-map-pin"></i>${site.loc}</div>
+                            <div class="status-badge" style="background:white; color:${conf.color === 'white' ? '#0f172a' : conf.color}; border:none;">
+                                <i class="ph-bold ${conf.icon}"></i> ${site.status}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-quick-stats">
+                    <div class="detail-stat-box"><span class="detail-stat-val">${site.area}</span><span class="detail-stat-lbl">sqft</span></div>
+                    <div class="detail-stat-box"><span class="detail-stat-val">₹${site.rent}</span><span class="detail-stat-lbl">Rent/mo</span></div>
+                    <div class="detail-stat-box"><span class="detail-stat-val">${site.date}</span><span class="detail-stat-lbl">Added</span></div>
+                </div>
+                <div class="detail-sections">
+                    <div class="detail-section">
+                        <div class="detail-section-title"><i class="ph-fill ph-buildings"></i> Property Information</div>
+                        ${site.address ? `<div class="detail-info-row"><span class="detail-info-label">Address</span><span class="detail-info-val">${site.address}</span></div>` : ''}
+                        ${site.landmark ? `<div class="detail-info-row"><span class="detail-info-label">Landmark</span><span class="detail-info-val">${site.landmark}</span></div>` : ''}
+                        ${site.coords ? `<div class="detail-info-row"><span class="detail-info-label">Coordinates</span><span class="detail-info-val">${site.coords}</span></div>` : ''}
+                    </div>
+                    ${physicalSection}
+                    ${floorsSection}
+                    <div class="detail-section">
+                        <div class="detail-section-title"><i class="ph-fill ph-user"></i> Broker Details</div>
+                        <div class="detail-info-row"><span class="detail-info-label">Name</span><span class="detail-info-val">${site.broker || '—'}</span></div>
+                        <div class="detail-info-row"><span class="detail-info-label">Contact</span>${brokerPhone}</div>
+                        ${site.brokerNotes ? `<div class="detail-info-row"><span class="detail-info-label">Notes</span><span class="detail-info-val">${site.brokerNotes}</span></div>` : ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('detail-modal-overlay').classList.add('active');
+        }
+
+        function closeDetailView(e) {
+            if(e && e.target !== document.getElementById('detail-modal-overlay')) return;
+            document.getElementById('detail-modal-overlay').classList.remove('active');
+        }
+
+        renderDashboard();
+        renderList();
+    </script>
+</body>
+</html>
